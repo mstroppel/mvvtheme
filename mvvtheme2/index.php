@@ -1,9 +1,12 @@
 <?php get_header(); ?>
 
 		<?php get_sidebar(); ?>
-		<?php $sidebar_page_id = get_the_ID(); ?>
+		<?php
+		$sidebar_page_id = get_the_ID();
+		$has_picture_column = $sidebar_page_id != 1121;
+		?>
 
-		<div id="content">
+		<div id="content"<?php if ( ! $has_picture_column ) echo ' class="content-wide"'; ?>>
 			
 			<?php if (have_posts()) : while (have_posts()) : the_post(); ?>
 				
@@ -33,7 +36,7 @@
 
 		</div> <!-- end content -->
 
-		<div id="side_pictures">
+		<div id="side_pictures"<?php if ( ! $has_picture_column ) echo ' hidden="hidden"'; ?>>
 			<?php if ($sidebar_page_id == 4): ?>
 				<!-- on first page show "Termine" -->
 
@@ -41,7 +44,7 @@
 					<!--<p>Kann keine Termine anzeigen!</p>-->
 				<?php endif; ?>
 
-			<?php elseif ($sidebar_page_id != 1121): /* on all page except "termine" show the random pics */ ?>
+			<?php elseif ($has_picture_column): /* on all page except "termine" show the random pics */ ?>
 				<?php if ( !function_exists('dynamic_sidebar') || !dynamic_sidebar('sidebar3') ) : ?>
 					<p>Entschuldigung, keine Bilder verf&uuml;gbar!</p>
 				<?php endif; ?>

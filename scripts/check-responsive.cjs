@@ -23,6 +23,8 @@ async function checkLayout(browser, url, width) {
 		assert.ok(submenuLink);
 		assert.ok(await page.locator('#side_pictures img').isVisible());
 		assert.ok(footer.y >= pictures.y + pictures.height);
+		const iframe = await page.locator('#content iframe').boundingBox();
+		assert.ok(iframe.x >= content.x && iframe.x + iframe.width <= content.x + content.width);
 
 		if (desktop) {
 			assert.ok(navigation.x < content.x && content.x < pictures.x);
@@ -41,7 +43,7 @@ async function checkLayout(browser, url, width) {
 			assert.ok(navigation.y + navigation.height <= content.y);
 		}
 
-		for (const selector of ['#content img', '#content iframe', '#content textarea', '#content table']) {
+		for (const selector of ['#content img', '#content textarea', '#content table']) {
 			const element = await page.locator(selector).boundingBox();
 			assert.ok(element.x >= content.x && element.x + element.width <= content.x + content.width, selector);
 		}
@@ -55,6 +57,19 @@ async function checkLayout(browser, url, width) {
 	}
 }
 
+async function checkCalendar(browser, url) {
+	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+	try {
+		await page.goto(url);
+		assert.ok(await page.locator('#side_pictures').isHidden());
+		const calendar = await page.locator('#content iframe').boundingBox();
+		const content = await page.locator('#content').boundingBox();
+		assert.ok(calendar.width >= 700 && calendar.x + calendar.width <= content.x + content.width);
+	} finally {
+		await page.close();
+	}
+}
+
 async function main() {
 	const browser = await chromium.launch();
 	try {
@@ -62,6 +77,8 @@ async function main() {
 			await checkLayout(browser, process.argv[2], width);
 			console.log(`Responsive layout: ${width}px`);
 		}
+		await checkCalendar(browser, process.argv[3]);
+		console.log('Calendar retains its full width on desktop');
 	} finally {
 		await browser.close();
 	}

@@ -84,6 +84,13 @@ body {
 	max-width: 100%;
 	height: auto;
 }
+#content :is(iframe, embed, object, video, audio) {
+	box-sizing: border-box;
+	max-width: 100%;
+}
+#content video {
+	height: auto;
+}
 #content .ngg-singlepic {
 	left: -20px;
 }
@@ -488,6 +495,12 @@ table.herbstfest .strong {
   font-weight: bold;
 }
 
+@media (min-width: 992px) {
+	#content.content-wide {
+		grid-column: 2 / -1;
+	}
+}
+
 @media (max-width: 991px) {
 	body {
 		font-size: 16px;
@@ -545,7 +558,7 @@ table.herbstfest .strong {
 		width: auto;
 	}
 
-	#content :is(img, iframe, embed, object, video, audio, input, select, textarea, button),
+	#content :is(img, input, select, textarea, button),
 	#side_pictures img {
 		box-sizing: border-box;
 		max-width: 100%;
@@ -555,7 +568,7 @@ table.herbstfest .strong {
 		font-size: inherit;
 	}
 
-	#content video, #side_pictures img {
+	#side_pictures img {
 		height: auto;
 	}
 
