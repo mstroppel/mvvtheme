@@ -1,21 +1,25 @@
 # WordPress-Theme für den Musikverein Vilsingen
 
-`mvvtheme1/` enthält das klassische Theme für [mv-vilsingen.de](https://www.mv-vilsingen.de/). Es benötigt kein übergeordnetes Theme. Der Ordnername `mvvtheme1` bleibt bei Updates gleich, damit WordPress das vorhandene Theme ersetzt und seine Einstellungen weiterhin zuordnet.
+`mvvtheme2/` enthält das klassische Theme für [mv-vilsingen.de](https://www.mv-vilsingen.de/). Es benötigt kein übergeordnetes Theme. Der Ordnername `mvvtheme2` bleibt bei folgenden Updates gleich, damit WordPress das vorhandene Theme ersetzt und seine Einstellungen weiterhin zuordnet.
 
 ## Installation und Updates
 
-1. Im gewünschten [GitHub-Release](https://github.com/mstroppel/mvvtheme/releases) die Datei **`mvvtheme1.zip`** unter „Assets“ herunterladen. Die von GitHub automatisch erzeugte „Source code“-ZIP ist dafür nicht geeignet.
+1. Im gewünschten [GitHub-Release](https://github.com/mstroppel/mvvtheme/releases) die Datei **`mvvtheme2.zip`** unter „Assets“ herunterladen. Die von GitHub automatisch erzeugte „Source code“-ZIP ist dafür nicht geeignet.
 2. In WordPress **Design → Themes → Theme hinzufügen → Theme hochladen** wählen und die ZIP installieren. Bei einem Update die bestehende Version ersetzen.
 3. Das Theme bei einer Erstinstallation aktivieren. Vor einem Update auf der Live-Seite dieselbe ZIP in der Testkopie installieren und prüfen.
 
 Auch eine ältere Release-ZIP lässt sich auf diesem Weg wieder installieren. Die ZIP enthält nur Theme-Dateien. Inhalte, Medien, Menüs, Widgets, Plugins und zusätzliches CSS werden separat in WordPress verwaltet.
 
+### Wechsel von `mvvtheme1` auf `mvvtheme2`
+
+WordPress installiert Version 0.2 als separates Theme „Musikverein Vilsingen 2“. `mvvtheme1` bleibt bis zur Aktivierung der neuen Version das aktive Theme. Nach dem Wechsel in der Testkopie prüfen, ob Menüs und Widgets richtig zugeordnet sind und ob zusätzliches CSS oder andere Theme-Einstellungen übernommen werden müssen. Für die Rückkehr kann das bisherige Theme wieder aktiviert werden.
+
 ## Entwicklung und Releases
 
-- `mvvtheme1/`: PHP-Templates, CSS und Theme-Grafiken. Die bisherige Änderungshistorie steht in `mvvtheme1/Change.txt`.
-- `scripts/package-theme.sh`: erstellt `dist/mvvtheme1.zip` aus dem letzten Commit. Lokal mit `sh scripts/package-theme.sh` ausführen. Für einen anderen Commit oder Tag können ZIP-Pfad und Git-Referenz als Argumente angegeben werden.
+- `mvvtheme2/`: PHP-Templates, CSS und Theme-Grafiken. Die bisherige Änderungshistorie steht in `mvvtheme2/Change.txt`.
+- `scripts/package-theme.sh`: erstellt `dist/mvvtheme2.zip` aus dem letzten Commit. Lokal mit `sh scripts/package-theme.sh` ausführen. Für einen anderen Commit oder Tag mit Ordner `mvvtheme2/` können ZIP-Pfad und Git-Referenz als Argumente angegeben werden.
 - `.github/workflows/theme.yml`: prüft die PHP-Syntax, installiert die ZIP in einer frischen WordPress-Instanz und ruft dort eine Testseite auf. Die Prüfung verwendet PHP 8.3. Über **Actions → WordPress theme → Run workflow** lässt sich auch eine konkrete WordPress-Version oder `nightly` prüfen.
-- Für einen Release `Version` in `mvvtheme1/style.css` setzen und den Stand auf `main` taggen (`v` gefolgt von genau dieser Version, zum Beispiel `v0.1`). Beim Push des Tags veröffentlicht GitHub Actions nach erfolgreichen Prüfungen den Release mit der getesteten ZIP.
+- Für einen Release `Version` in `mvvtheme2/style.css` setzen und den Stand auf `main` taggen (`v` gefolgt von genau dieser Version, zum Beispiel `v0.2`). Beim Push des Tags veröffentlicht GitHub Actions nach erfolgreichen Prüfungen den Release mit der getesteten ZIP.
 
 ## Besonderheiten der bestehenden Website
 

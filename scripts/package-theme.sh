@@ -2,9 +2,9 @@
 set -eu
 
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
-output=${1:-"$root/dist/mvvtheme1.zip"}
+theme=mvvtheme2
+output=${1:-"$root/dist/$theme.zip"}
 ref=${2:-HEAD}
-theme=mvvtheme1
 
 git -C "$root" cat-file -e "$ref:$theme/style.css"
 git -C "$root" cat-file -e "$ref:$theme/index.php"

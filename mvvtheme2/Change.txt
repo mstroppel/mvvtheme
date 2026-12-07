@@ -1,4 +1,7 @@
-This file contains all changes of the mvvtheme1 since 2012-06-18.
+This file contains the history of the Musikverein Vilsingen theme since 2012-06-18.
+
+Version:        0.2
+Modifications:  Renamed the theme folder from mvvtheme1 to mvvtheme2.
 
 Date:           26.05.2018
 Files:          footer.php
