@@ -1,34 +1,12 @@
 <?php get_header(); ?>
 
 		<?php get_sidebar(); ?>
+		<?php
+		$sidebar_page_id = get_the_ID();
+		$has_picture_column = $sidebar_page_id != 1121;
+		?>
 
-		<?php /* important for layout: insert div#side_pictures before div#content!!!! */ ?>
-		<div id="side_pictures">
-			<?php if ($post->ID == 4): ?>
-				<!-- on first page show "Termine" -->
-				
-				<?php 	/* Widgetized sidebar, if you have the plugin installed. */
-						if ( !function_exists('dynamic_sidebar') || !dynamic_sidebar('sidebar2-make-not-exists') ) : ?>
-						<!-- if ( !function_exists('dynamic_sidebar') || !dynamic_sidebar('sidebar2') ) : ?> -->
-					
-					<!--<p>Kann keine Termine anzeigen!</p>-->
-					
-				<?php endif; ?>
-			
-			<?php elseif ($post->ID != 1121): /* on all page except "termine" show the random pics */ ?>
-			
-				<?php 	/* Widgetized sidebar, if you have the plugin installed. */
-						if ( !function_exists('dynamic_sidebar') || !dynamic_sidebar('sidebar3') ) : ?>
-					
-					<p>Entschuldigung, keine Bilder verf&uuml;gbar!</p>
-					
-				<?php endif; ?>
-        
-			<?php endif; ?>
-			
-		</div> <!-- side_pictures -->
-
-		<div id="content">
+		<div id="content"<?php if ( ! $has_picture_column ) echo ' class="content-wide"'; ?>>
 			
 			<?php if (have_posts()) : while (have_posts()) : the_post(); ?>
 				
@@ -57,5 +35,20 @@
 			<?php endif; ?>
 
 		</div> <!-- end content -->
+
+		<div id="side_pictures"<?php if ( ! $has_picture_column ) echo ' hidden="hidden"'; ?>>
+			<?php if ($sidebar_page_id == 4): ?>
+				<!-- on first page show "Termine" -->
+
+				<?php if ( !function_exists('dynamic_sidebar') || !dynamic_sidebar('sidebar2-make-not-exists') ) : ?>
+					<!--<p>Kann keine Termine anzeigen!</p>-->
+				<?php endif; ?>
+
+			<?php elseif ($has_picture_column): /* on all page except "termine" show the random pics */ ?>
+				<?php if ( !function_exists('dynamic_sidebar') || !dynamic_sidebar('sidebar3') ) : ?>
+					<p>Entschuldigung, keine Bilder verf&uuml;gbar!</p>
+				<?php endif; ?>
+			<?php endif; ?>
+		</div> <!-- side_pictures -->
 
 <?php get_footer(); ?>
