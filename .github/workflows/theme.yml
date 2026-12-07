@@ -1,0 +1,103 @@
+name: WordPress theme
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      wordpress_version:
+        description: 'WordPress version (latest, nightly or an exact version including RC)'
+        default: latest
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_DATABASE: wordpress
+          MYSQL_USER: wordpress
+          MYSQL_PASSWORD: test
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --host=127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@7c071dfe9dc99bdf297fa79cb49ea005b9fcadbc # 2.37.1
+        with:
+          php-version: '8.3'
+          extensions: mysqli, zip
+          ini-values: memory_limit=512M
+          tools: wp-cli:2.12.0
+          coverage: none
+      - name: Check PHP syntax
+        run: find mvvtheme1 -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Check release version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -nE 's/^Version:[[:space:]]*([^[:space:]]+).*/\1/p' mvvtheme1/style.css)
+          test -n "$version"
+          test "$GITHUB_REF_NAME" = "v$version"
+      - name: Build installable ZIP
+        run: sh scripts/package-theme.sh
+      - name: Install and render in WordPress
+        env:
+          WORDPRESS_VERSION: ${{ inputs.wordpress_version || 'latest' }}
+          MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
+        run: |
+          wp_path=$(mktemp -d)
+          wp --path="$wp_path" core download --version="$WORDPRESS_VERSION"
+          wp --path="$wp_path" config create --dbname=wordpress --dbuser=wordpress \
+            --dbpass=test --dbhost="127.0.0.1:$MYSQL_PORT"
+          wp --path="$wp_path" core install --url=http://127.0.0.1:8080 \
+            --title='MVV Theme Test' --admin_user=ci --admin_password=ci-only \
+            --admin_email=ci@example.test --skip-email
+          wp --path="$wp_path" theme install "$PWD/dist/mvvtheme1.zip" --activate
+          wp --path="$wp_path" theme is-active mvvtheme1
+          page=$(wp --path="$wp_path" post create --post_type=page --post_status=publish \
+            --post_title='MVV Testseite' --post_content='MVV Theme Testinhalt' --porcelain)
+          php -S 127.0.0.1:8080 -t "$wp_path" > "$RUNNER_TEMP/wordpress-php.log" 2>&1 &
+          trap 'kill "$!"; cat "$RUNNER_TEMP/wordpress-php.log"' EXIT
+          curl --fail --silent --show-error --retry 5 --retry-connrefused \
+            --output "$RUNNER_TEMP/wordpress-page.html" "http://127.0.0.1:8080/?page_id=$page"
+          grep -F 'MVV Theme Testinhalt' "$RUNNER_TEMP/wordpress-page.html"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mvvtheme1
+          path: dist/mvvtheme1.zip
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: mvvtheme1
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" mvvtheme1.zip
+          --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
