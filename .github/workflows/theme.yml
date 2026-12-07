@@ -58,6 +58,10 @@ jobs:
           test "$GITHUB_REF_NAME" = "v$version"
       - name: Build installable ZIP
         run: sh scripts/package-theme.sh
+      - name: Install browser for layout check
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mvv-browser" --no-save playwright@1.65.2
+          "$RUNNER_TEMP/mvv-browser/node_modules/.bin/playwright" install --with-deps --only-shell chromium
       - name: Install and render in WordPress
         env:
           WORDPRESS_VERSION: ${{ inputs.wordpress_version || 'latest' }}
@@ -72,13 +76,32 @@ jobs:
             --admin_email=ci@example.test --skip-email
           wp --path="$wp_path" theme install "$PWD/dist/mvvtheme2.zip" --activate
           wp --path="$wp_path" theme is-active mvvtheme2
+          header_image='/wp-content/themes/mvvtheme2/images/mvv-header-v01.gif'
           page=$(wp --path="$wp_path" post create --post_type=page --post_status=publish \
-            --post_title='MVV Testseite' --post_content='MVV Theme Testinhalt' --porcelain)
+            --post_title='MVV Testseite' --porcelain)
+          wp --path="$wp_path" post update "$page" --post_content="$(cat <<EOF
+          <p>MVV Theme Testinhalt</p>
+          <img src="$header_image" width="990" height="130" alt="Testbild">
+          <iframe src="about:blank" width="700" height="400" title="Testkalender"></iframe>
+          <textarea cols="40" rows="3" aria-label="Testnachricht"></textarea>
+          EOF
+          )"
+          wp --path="$wp_path" post create --post_type=page --post_status=publish \
+            --post_title='MVV Unterseite' --post_parent="$page"
+          # Exercise the theme's nested page list without WordPress's default widgets.
+          default_widgets=$(wp --path="$wp_path" widget list sidebar-1 --fields=id --format=csv | tail -n +2)
+          for widget in $default_widgets; do
+            wp --path="$wp_path" widget delete "$widget"
+          done
+          wp --path="$wp_path" widget add custom_html sidebar-3 1 \
+            --content="<img src=\"$header_image\" alt=\"Vorschaubild\">"
           php -S 127.0.0.1:8080 -t "$wp_path" > "$RUNNER_TEMP/wordpress-php.log" 2>&1 &
           trap 'kill "$!"; cat "$RUNNER_TEMP/wordpress-php.log"' EXIT
+          page_url="http://127.0.0.1:8080/?page_id=$page"
           curl --fail --silent --show-error --retry 5 --retry-connrefused \
-            --output "$RUNNER_TEMP/wordpress-page.html" "http://127.0.0.1:8080/?page_id=$page"
+            --output "$RUNNER_TEMP/wordpress-page.html" "$page_url"
           grep -F 'MVV Theme Testinhalt' "$RUNNER_TEMP/wordpress-page.html"
+          NODE_PATH="$RUNNER_TEMP/mvv-browser/node_modules" node scripts/check-responsive.cjs "$page_url"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mvvtheme2
