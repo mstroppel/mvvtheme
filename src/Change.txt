@@ -1,0 +1,18 @@
+This file contains all changes of the mvvtheme1 since 2012-06-18.
+
+Date:           26.05.2018
+Files:          footer.php
+Modifications:  Removed Google Analytics code.
+                (Clickheat already removed).
+
+Date:           18.06.2012
+Files:          footer.php
+Modifications:  Added clickheat code.
+
+Date:           18.06.2012
+Files:          footer.php
+Modifications:  Added Google Analytics code.
+
+Date:           18.06.2012
+Files:          all
+Modifications:  Initial state.
