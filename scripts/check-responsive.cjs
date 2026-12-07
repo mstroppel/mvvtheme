@@ -19,6 +19,7 @@ async function checkLayout(browser, url, width) {
 		const content = await page.locator('#content').boundingBox();
 		const pictures = await page.locator('#side_pictures').boundingBox();
 		const footer = await page.locator('#footer').boundingBox();
+		const mobileHeader = page.locator('#mobile-header');
 		assert.ok(submenuLink);
 		assert.ok(await page.locator('#side_pictures img').isVisible());
 		assert.ok(footer.y >= pictures.y + pictures.height);
@@ -26,16 +27,21 @@ async function checkLayout(browser, url, width) {
 		if (desktop) {
 			assert.ok(navigation.x < content.x && content.x < pictures.x);
 			assert.equal(footer.width, 992);
+			assert.ok(await mobileHeader.isHidden());
 			return;
 		}
 
+		assert.ok(await mobileHeader.getByText('Musikverein Vilsingen e.V.').isVisible());
+		const foundingYear = mobileHeader.getByText('Gegründet 1909');
+		assert.ok(await foundingYear.isVisible());
+		assert.ok(await foundingYear.evaluate(element => parseFloat(getComputedStyle(element).fontSize)) >= 16);
 		assert.ok(submenuLink.height >= 44);
 		assert.ok(content.y + content.height <= pictures.y);
 		if (width <= 600) {
 			assert.ok(navigation.y + navigation.height <= content.y);
 		}
 
-		for (const selector of ['#content img', '#content iframe', '#content textarea']) {
+		for (const selector of ['#content img', '#content iframe', '#content textarea', '#content table']) {
 			const element = await page.locator(selector).boundingBox();
 			assert.ok(element.x >= content.x && element.x + element.width <= content.x + content.width, selector);
 		}

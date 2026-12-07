@@ -85,6 +85,10 @@ jobs:
           <img src="$header_image" width="990" height="130" alt="Testbild">
           <iframe src="about:blank" width="700" height="400" title="Testkalender"></iframe>
           <textarea cols="40" rows="3" aria-label="Testnachricht"></textarea>
+          <table class="rehearsals">
+            <thead><tr><th class="col1" scope="col">Datum</th><th class="col2" scope="col">Uhrzeit</th><th class="col3" scope="col">Anlass</th><th class="col4" scope="col">Ort</th></tr></thead>
+            <tbody><tr><td>12. Dezember</td><td>19:30 Uhr</td><td>Orchesterprobe</td><td>Musikheim Vilsingen</td></tr></tbody>
+          </table>
           EOF
           )"
           wp --path="$wp_path" post create --post_type=page --post_status=publish \

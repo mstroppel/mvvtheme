@@ -16,3 +16,7 @@
 </head>
 <body>
 	<div id="page">
+		<div id="mobile-header">
+			<strong>Musikverein Vilsingen e.V.</strong>
+			<span>Gegründet 1909</span>
+		</div>
