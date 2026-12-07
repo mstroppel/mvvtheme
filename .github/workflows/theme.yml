@@ -77,8 +77,9 @@ jobs:
           wp --path="$wp_path" theme install "$PWD/dist/mvvtheme2.zip" --activate
           wp --path="$wp_path" theme is-active mvvtheme2
           header_image='/wp-content/themes/mvvtheme2/images/mvv-header-v01.gif'
+          # Keep the fixture outside the theme's special page IDs (4, 28, 1121).
           page=$(wp --path="$wp_path" post create --post_type=page --post_status=publish \
-            --post_title='MVV Testseite' --porcelain)
+            --post_title='MVV Testseite' --import_id=2000 --porcelain)
           wp --path="$wp_path" post update "$page" --post_content="$(cat <<EOF
           <p>MVV Theme Testinhalt</p>
           <img src="$header_image" width="990" height="130" alt="Testbild">
